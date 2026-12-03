@@ -9,7 +9,7 @@
 <body>
 <h1>Passport PoC test dApp</h1>
 <p>Test account only: sucimaru@bugcrowdninja.com. Read-only address + idToken display. No funds, no transactions.</p>
-<p id="status">Build poc-dapp v5 · bundle 1054661 · Loading SDK…</p>
+<p id="status">Build poc-dapp v6 · bundle 1054661 · Loading SDK…</p>
 <button id="loginBtn" disabled>Login with Passport</button>
 <button id="infoBtn" disabled>Show getUserInfo + getIdToken</button>
 <h2>Result</h2>
@@ -34,7 +34,7 @@ const PUBLISHABLE_KEY = 'pk_imapik-kYX6I_KT0qee6aByVk7G';
 const ENVIRONMENT = 'PRODUCTION';
 const REDIRECT_URI = 'https://sucimaru.github.io/immutable-poc-test-dapp/';
 
-const BUILD = 'poc-dapp v5 · bundle 1054661 · config-included';
+const BUILD = 'poc-dapp v6 · bundle 1054661 · config-included';
 const out = document.getElementById('out');
 const statusEl = document.getElementById('status');
 const loginBtn = document.getElementById('loginBtn');
@@ -69,9 +69,13 @@ try {
   show(String(e && e.stack ? e.stack : e));
 }
 
+// v6: login() opens a popup which mobile browsers block (the async call
+// loses the user gesture, so the popup never opens and the page hangs on
+// "Redirecting to Passport login…"). Use the full-page redirect flow
+// instead; the callback handler at the bottom of this page completes it.
 loginBtn.onclick = async () => {
-  try { statusEl.textContent = 'Redirecting to Passport login…'; await passport.login(); }
-  catch (e) { statusEl.textContent = 'login() FAILED: ' + (e && e.message ? e.message : e); show(String(e && e.stack ? e.stack : e)); }
+  try { statusEl.textContent = 'Redirecting to Passport login…'; await passport.loginWithRedirect(); }
+  catch (e) { statusEl.textContent = 'loginWithRedirect() FAILED: ' + (e && e.message ? e.message : e); show(String(e && e.stack ? e.stack : e)); }
 };
 // The addresses live in the idToken's own "passport" claim — getUserInfo()
 // does NOT return them (it shows undefined), so decode the JWT payload

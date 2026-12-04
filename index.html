@@ -73,9 +73,13 @@ try {
 // loses the user gesture, so the popup never opens and the page hangs on
 // "Redirecting to Passport login…"). Use the full-page redirect flow
 // instead; the callback handler at the bottom of this page completes it.
+// v6.1: the exported Passport wrapper has NO loginWithRedirect() method
+// (it only exists on the inner auth class). The public API is
+// login({ useRedirectFlow: true }), which forwards to the inner
+// loginWithRedirectInternal().
 loginBtn.onclick = async () => {
-  try { statusEl.textContent = 'Redirecting to Passport login…'; await passport.loginWithRedirect(); }
-  catch (e) { statusEl.textContent = 'loginWithRedirect() FAILED: ' + (e && e.message ? e.message : e); show(String(e && e.stack ? e.stack : e)); }
+  try { statusEl.textContent = 'Redirecting to Passport login…'; await passport.login({ useRedirectFlow: true }); }
+  catch (e) { statusEl.textContent = 'login redirect FAILED: ' + (e && e.message ? e.message : e); show(String(e && e.stack ? e.stack : e)); }
 };
 // The addresses live in the idToken's own "passport" claim — getUserInfo()
 // does NOT return them (it shows undefined), so decode the JWT payload
